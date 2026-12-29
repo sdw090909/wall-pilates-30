@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#5E8B7E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="벽 필라테스 30일" />
+  <title>하루 10분 벽 필라테스 — 30일 챌린지</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header id="main-header" class="app-header">
+      <div class="header-left">
+        <span class="brand-badge">🌿 하루 10분</span>
+        <h1 class="app-title">벽 필라테스 30일</h1>
+      </div>
+      <div class="header-actions">
+        <button id="btn-font-toggle" class="icon-pill-btn" aria-label="글자 크기 조절" title="글자 크기 조절">
+          <span class="pill-label">가+</span>
+        </button>
+        <button id="btn-sound-toggle" class="icon-pill-btn active" aria-label="음성 안내 켜기/끄기" title="음성 안내">
+          <span id="sound-icon">🔊</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Views Container -->
+    <main id="main-content" class="main-content">
+      <!-- View 1: Home (Today's Workout + 30-Day Calendar) -->
+      <section id="view-home" class="view active">
+        <!-- Progress Summary Card -->
+        <div class="summary-card">
+          <div class="summary-top">
+            <div>
+              <p class="summary-greeting" id="home-greeting">오늘도 가볍게 시작해볼까요?</p>
+              <h2 class="summary-headline"><span id="completed-count">0</span> / 30일 완료</h2>
+            </div>
+            <div class="progress-ring-wrap">
+              <svg class="progress-ring" viewBox="0 0 64 64">
+                <circle class="ring-bg" cx="32" cy="32" r="27" />
+                <circle class="ring-fill" id="home-ring-fill" cx="32" cy="32" r="27" stroke-dasharray="169.65" stroke-dashoffset="169.65" />
+              </svg>
+              <span class="ring-text" id="home-ring-pct">0%</span>
+            </div>
+          </div>
+          <div class="summary-stats">
+            <div class="stat-item">
+              <span class="stat-val" id="stat-streak">0일</span>
+              <span class="stat-lbl">연속 달성</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-val" id="stat-minutes">0분</span>
+              <span class="stat-lbl">누적 운동</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item">
+              <span class="stat-val" id="stat-week">1주차</span>
+              <span class="stat-lbl">현재 단계</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Today's Recommended Day Card -->
+        <div class="today-card" id="today-card">
+          <div class="today-badge-row">
+            <span class="day-pill" id="today-day-pill">DAY 1</span>
+            <span class="week-pill" id="today-week-pill">1주차 · 몸 풀기</span>
+          </div>
+          <h3 class="today-title" id="today-title">벽과 친해지는 첫날</h3>
+          <p class="today-desc" id="today-desc">벽에 기대어 호흡을 맞추고 굳은 어깨와 하체를 부드럽게 깨워요.</p>
+          <div class="today-meta">
+            <span>⏱️ <strong id="today-duration">약 10분</strong></span>
+            <span>🧘 <strong id="today-exercise-count">8가지 동작</strong></span>
+            <span>🏠 <strong>벽만 있으면 OK</strong></span>
+          </div>
+          <button id="btn-start-today" class="primary-cta-btn">
+            오늘 운동 시작하기 ▶
+          </button>
+          <button id="btn-preview-today" class="secondary-text-btn">
+            오늘 동작 미리 보기
+          </button>
+        </div>
+
+        <!-- 30-Day Challenge Calendar -->
+        <div class="section-header">
+          <h3 class="section-title">30일 챌린지 도장판</h3>
+          <span class="section-sub">날짜를 눌러 바로 시작해요</span>
+        </div>
+
+        <div id="calendar-weeks" class="calendar-weeks">
+          <!-- Populated dynamically by JS -->
+        </div>
+      </section>
+
+      <!-- View 2: Exercise Library -->
+      <section id="view-library" class="view">
+        <div class="library-header">
+          <h2 class="view-title">벽 운동 동작 사전</h2>
+          <p class="view-sub">관절에 무리 없는 14가지 벽 필라테스 동작을 미리 살펴보세요.</p>
+        </div>
+        <div class="filter-chips" id="library-filters">
+          <button class="chip active" data-filter="all">전체</button>
+          <button class="chip" data-filter="lower">하체·엉덩이</button>
+          <button class="chip" data-filter="core">코어·뱃살</button>
+          <button class="chip" data-filter="upper">팔·등·어깨</button>
+          <button class="chip" data-filter="stretch">스트레칭</button>
+        </div>
+        <div id="library-list" class="library-list">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- View 3: Records & Guide -->
+      <section id="view-guide" class="view">
+        <div class="library-header">
+          <h2 class="view-title">운동 기록 &amp; 안내</h2>
+          <p class="view-sub">50대 관절 건강을 지키는 벽 필라테스 팁과 나의 기록이에요.</p>
+        </div>
+
+        <div class="guide-card">
+          <h3>✨ 안전하게 운동하는 4가지 약속</h3>
+          <ul class="guide-list">
+            <li><strong>미끄럽지 않은 바닥</strong>에서 맨발이나 미끄럼 방지 양말을 신고 해주세요.</li>
+            <li><strong>무릎이나 허리가 뻐근하면</strong> 각도를 얕게 조절하거나 잠시 쉬어가도 괜찮아요.</li>
+            <li><strong>호흡을 참지 마세요!</strong> 힘을 줄 때 입으로 후~ 내쉬고, 돌아올 때 코로 마셔요.</li>
+            <li><strong>하루 10분, 꾸준함이 최고!</strong> 완벽하게 하는 것보다 매일 벽 앞에 서는 게 중요해요.</li>
+          </ul>
+        </div>
+
+        <div class="guide-card">
+          <h3>📱 핸드폰 홈 화면에 앱처럼 추가하기</h3>
+          <div class="install-steps">
+            <p><strong>아이폰 (Safari):</strong> 하단 공유 버튼(⬆️) → <em>"홈 화면에 추가"</em> 누르기</p>
+            <p><strong>갤럭시 (Chrome/삼성인터넷):</strong> 우측 상단 메뉴(⋮) → <em>"홈 화면에 추가"</em> 또는 <em>"앱 설치"</em> 누르기</p>
+          </div>
+        </div>
+
+        <div class="guide-card">
+          <h3>📝 최근 운동 기분 기록</h3>
+          <div id="history-list" class="history-list">
+            <p class="empty-msg">아직 완료한 운동이 없어요. 1일차부터 가볍게 시작해보세요!</p>
+          </div>
+        </div>
+
+        <div class="guide-card danger-zone">
+          <h3>⚙️ 설정</h3>
+          <div class="setting-row">
+            <div>
+              <strong>음성 안내 (한국어 코칭)</strong>
+              <p class="setting-sub">동작 설명과 카운트다운을 소리로 읽어줘요</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-voice" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <strong>큰 글씨 모드</strong>
+              <p class="setting-sub">화면의 모든 글자를 더 크고 시원하게 봐요</p>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="setting-large-font" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button id="btn-reset-progress" class="danger-outline-btn">30일 기록 처음부터 다시 시작하기</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav id="bottom-nav" class="bottom-nav" aria-label="하단 메뉴">
+      <button class="nav-btn active" data-view="home">
+        <span class="nav-icon">🗓️</span>
+        <span class="nav-label">30일 챌린지</span>
+      </button>
+      <button class="nav-btn" data-view="library">
+        <span class="nav-icon">🧘‍♀️</span>
+        <span class="nav-label">동작 사전</span>
+      </button>
+      <button class="nav-btn" data-view="guide">
+        <span class="nav-icon">🌿</span>
+        <span class="nav-label">기록·안내</span>
+      </button>
+    </nav>
+
+    <!-- Day Detail Preview Modal -->
+    <div id="day-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <span class="day-pill" id="modal-day-pill">DAY 1</span>
+            <h3 id="modal-day-title" class="modal-title">벽과 친해지는 첫날</h3>
+          </div>
+          <button id="btn-close-modal" class="close-circle-btn" aria-label="닫기">✕</button>
+        </div>
+        <p id="modal-day-desc" class="modal-desc"></p>
+        <div class="modal-meta" id="modal-day-meta"></div>
+        <div id="modal-exercise-list" class="modal-exercise-list"></div>
+        <div class="modal-footer">
+          <button id="btn-modal-start" class="primary-cta-btn">이 날 운동 시작하기 ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exercise Detail Modal (from Library) -->
+    <div id="exercise-modal" class="modal hidden" role="dialog" aria-modal="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet">
+        <div class="modal-handle"></div>
+        <div class="modal-header">
+          <div>
+            <span class="week-pill" id="ex-modal-cat">하체·엉덩이</span>
+            <h3 id="ex-modal-name" class="modal-title">동작 이름</h3>
+          </div>
+          <button id="btn-close-ex-modal" class="close-circle-btn" aria-label="닫기">✕</button>
+        </div>
+        <div id="ex-modal-anim" class="modal-anim-stage"></div>
+        <div class="ex-modal-body">
+          <div class="info-box">
+            <h4>📌 동작 방법</h4>
+            <p id="ex-modal-how"></p>
+          </div>
+          <div class="info-box breath-box">
+            <h4>🌬️ 호흡법</h4>
+            <p id="ex-modal-breath"></p>
+          </div>
+          <div class="info-box tip-box">
+            <h4>💛 50대 맞춤 안전 팁</h4>
+            <p id="ex-modal-tip"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fullscreen Workout Player Overlay -->
+    <div id="workout-player" class="player-overlay hidden">
+      <div class="player-top">
+        <button id="btn-player-exit" class="player-icon-btn" aria-label="운동 종료">✕ 나가기</button>
+        <div class="player-step-info">
+          <span id="player-day-label">DAY 1</span> · <span id="player-step-count">1 / 8</span>
+        </div>
+        <button id="btn-player-voice" class="player-icon-btn" aria-label="음성 켜기/끄기">🔊</button>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="player-progress-track">
+        <div id="player-progress-bar" class="player-progress-fill" style="width: 0%"></div>
+      </div>
+
+      <!-- Player Body -->
+      <div class="player-body">
+        <div id="player-phase-badge" class="phase-badge ready">준비하세요</div>
+        <h2 id="player-ex-name" class="player-ex-name">벽 기대어 깊게 호흡하기</h2>
+        <p id="player-ex-side" class="player-ex-side"></p>
+
+        <!-- Animated Exercise Stage -->
+        <div id="player-anim-stage" class="player-anim-stage"></div>
+
+        <!-- Timer Display -->
+        <div class="timer-block">
+          <div id="player-timer" class="timer-digits">00:40</div>
+          <div id="player-timer-sub" class="timer-sub">천천히 호흡하며 따라해보세요</div>
+        </div>
+
+        <!-- Coaching Tip Card -->
+        <div class="coach-card" id="player-coach-card">
+          <p id="player-coach-text">등과 엉덩이를 벽에 가볍게 대고 코로 깊게 숨을 들이마셔요.</p>
+        </div>
+
+        <!-- Rest Extra Controls (shown only during rest) -->
+        <div id="rest-controls" class="rest-controls hidden">
+          <button id="btn-rest-add" class="rest-chip-btn">+10초 더 쉬기</button>
+          <button id="btn-rest-skip" class="rest-chip-btn primary">바로 시작 ▶</button>
+        </div>
+      </div>
+
+      <!-- Player Bottom Controls -->
+      <div class="player-controls">
+        <button id="btn-player-prev" class="ctrl-btn secondary" aria-label="이전 동작">⏮ 이전</button>
+        <button id="btn-player-pause" class="ctrl-btn main" aria-label="일시정지">⏸ 잠시 멈춤</button>
+        <button id="btn-player-next" class="ctrl-btn secondary" aria-label="다음 동작">다음 ⏭</button>
+      </div>
+    </div>
+
+    <!-- Workout Complete Celebration Overlay -->
+    <div id="complete-overlay" class="complete-overlay hidden">
+      <canvas id="confetti-canvas" class="confetti-canvas"></canvas>
+      <div class="complete-card">
+        <div class="complete-medal">🏆</div>
+        <span class="day-pill" id="complete-day-pill">DAY 1 완료!</span>
+        <h2 class="complete-title">정말 잘하셨어요!</h2>
+        <p class="complete-sub" id="complete-message">오늘도 나를 위한 건강한 10분을 선물하셨네요.</p>
+
+        <div class="complete-stats">
+          <div class="c-stat">
+            <strong id="complete-mins">10분</strong>
+            <span>운동 시간</span>
+          </div>
+          <div class="c-stat">
+            <strong id="complete-ex-cnt">8개</strong>
+            <span>완료 동작</span>
+          </div>
+        </div>
+
+        <div class="mood-section">
+          <p class="mood-question">오늘 운동은 어떠셨나요?</p>
+          <div class="mood-buttons" id="mood-buttons">
+            <button class="mood-btn" data-mood="개운해요 😊">
+              <span class="mood-emoji">😊</span>
+              <span>개운해요</span>
+            </button>
+            <button class="mood-btn active" data-mood="딱 적당해요 🙂">
+              <span class="mood-emoji">🙂</span>
+              <span>딱 적당해요</span>
+            </button>
+            <button class="mood-btn" data-mood="조금 힘들어요 😅">
+              <span class="mood-emoji">😅</span>
+              <span>조금 힘들어요</span>
+            </button>
+          </div>
+        </div>
+
+        <button id="btn-complete-done" class="primary-cta-btn">도장 찍고 홈으로 돌아가기 ✓</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/exercises.js"></script>
+  <script src="js/program.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
