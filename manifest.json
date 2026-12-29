@@ -1,0 +1,19 @@
+{
+  "name": "하루 10분 벽 필라테스 30일 챌린지",
+  "short_name": "벽 필라테스",
+  "description": "집에서 벽만 잡고 하루 10분! 관절에 무리 없는 30일 벽 필라테스 홈트레이닝 챌린지",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#5E8B7E",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
