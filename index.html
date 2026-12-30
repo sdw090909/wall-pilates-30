@@ -139,10 +139,11 @@
         </div>
 
         <div class="guide-card">
-          <h3>📱 핸드폰 홈 화면에 앱처럼 추가하기</h3>
+          <h3>📱 핸드폰 홈 화면에 추가 &amp; 화면 켜짐 유지</h3>
           <div class="install-steps">
             <p><strong>아이폰 (Safari):</strong> 하단 공유 버튼(⬆️) → <em>"홈 화면에 추가"</em> 누르기</p>
             <p><strong>갤럭시 (Chrome/삼성인터넷):</strong> 우측 상단 메뉴(⋮) → <em>"홈 화면에 추가"</em> 또는 <em>"앱 설치"</em> 누르기</p>
+            <p><strong>☀️ 화면 꺼짐 방지:</strong> 운동을 시작하면 핸드폰 화면이 자동으로 꺼지지 않게 유지되며, 운동이 끝나면 원래대로 돌아옵니다.</p>
           </div>
         </div>
 
@@ -264,7 +265,10 @@
 
       <!-- Player Body -->
       <div class="player-body">
-        <div id="player-phase-badge" class="phase-badge ready">준비하세요</div>
+        <div class="player-badge-row">
+          <div id="player-phase-badge" class="phase-badge ready">준비하세요</div>
+          <div id="wakelock-badge" class="wakelock-badge hidden">☀️ 화면 켜짐 유지</div>
+        </div>
         <h2 id="player-ex-name" class="player-ex-name">벽 기대어 깊게 호흡하기</h2>
         <p id="player-ex-side" class="player-ex-side"></p>
 
@@ -275,6 +279,16 @@
         <div class="timer-block">
           <div id="player-timer" class="timer-digits">00:40</div>
           <div id="player-timer-sub" class="timer-sub">천천히 호흡하며 따라해보세요</div>
+        </div>
+
+        <!-- Live Breathing Rhythm Guide (shown during work) -->
+        <div id="breath-guide-box" class="breath-guide-box hidden">
+          <div class="breath-live-row">
+            <span id="breath-orb" class="breath-orb inhale"></span>
+            <strong id="breath-live-cue" class="breath-live-cue">🌬️ 코로 깊게 들이마세요</strong>
+            <span id="breath-count" class="breath-count">4초</span>
+          </div>
+          <p id="breath-rule-text" class="breath-rule-text"></p>
         </div>
 
         <!-- Coaching Tip Card -->
