@@ -22,11 +22,15 @@
     phase: 'ready', // 'ready' | 'work' | 'rest'
     remaining: 5,
     totalPhaseSec: 5,
+    workElapsed: 0,
     paused: false,
     timerId: null,
     halfwaySpoken: false,
     selectedMood: '딱 적당해요 🙂'
   };
+
+  // Screen Wake Lock (운동 중 핸드폰 화면 꺼짐 방지)
+  let wakeLockSentinel = null;
 
   // DOM References
   const el = {
@@ -99,11 +103,17 @@
     playerStepCount: document.getElementById('player-step-count'),
     playerProgressBar: document.getElementById('player-progress-bar'),
     playerPhaseBadge: document.getElementById('player-phase-badge'),
+    wakelockBadge: document.getElementById('wakelock-badge'),
     playerExName: document.getElementById('player-ex-name'),
     playerExSide: document.getElementById('player-ex-side'),
     playerAnimStage: document.getElementById('player-anim-stage'),
     playerTimer: document.getElementById('player-timer'),
     playerTimerSub: document.getElementById('player-timer-sub'),
+    breathGuideBox: document.getElementById('breath-guide-box'),
+    breathOrb: document.getElementById('breath-orb'),
+    breathLiveCue: document.getElementById('breath-live-cue'),
+    breathCount: document.getElementById('breath-count'),
+    breathRuleText: document.getElementById('breath-rule-text'),
     playerCoachText: document.getElementById('player-coach-text'),
     restControls: document.getElementById('rest-controls'),
     btnRestAdd: document.getElementById('btn-rest-add'),
@@ -376,6 +386,64 @@
     el.exModal.classList.add('hidden');
   }
 
+  /* -------------------- Screen Wake Lock -------------------- */
+  async function requestWakeLock() {
+    if (!('wakeLock' in navigator)) {
+      if (el.wakelockBadge) el.wakelockBadge.classList.add('hidden');
+      return;
+    }
+    try {
+      if (wakeLockSentinel) return;
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      if (el.wakelockBadge) el.wakelockBadge.classList.remove('hidden');
+      wakeLockSentinel.addEventListener('release', () => {
+        wakeLockSentinel = null;
+        if (el.wakelockBadge) el.wakelockBadge.classList.add('hidden');
+      });
+    } catch (_) {
+      if (el.wakelockBadge) el.wakelockBadge.classList.add('hidden');
+    }
+  }
+
+  async function releaseWakeLock() {
+    if (wakeLockSentinel) {
+      try {
+        await wakeLockSentinel.release();
+      } catch (_) {}
+      wakeLockSentinel = null;
+    }
+    if (el.wakelockBadge) el.wakelockBadge.classList.add('hidden');
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !el.playerOverlay.classList.contains('hidden')) {
+      requestWakeLock();
+    }
+  });
+
+  /* -------------------- Live Breathing Pacer -------------------- */
+  function updateBreathingUI(elapsedSec, speakCue) {
+    const cyclePos = elapsedSec % 8; // 0..3: 들숨(4초), 4..7: 날숨(4초)
+    const isInhale = cyclePos < 4;
+    const secLeft = isInhale ? 4 - cyclePos : 8 - cyclePos;
+
+    el.breathGuideBox.classList.toggle('exhale-state', !isInhale);
+    el.breathOrb.classList.toggle('inhale', isInhale);
+    el.breathOrb.classList.toggle('exhale', !isInhale);
+    el.breathLiveCue.textContent = isInhale
+      ? '🌬️ 코로 깊게 들이마세요'
+      : '💨 입으로 천천히 후~ 내쉬세요';
+    el.breathCount.textContent = `${secLeft}초`;
+
+    if (speakCue && elapsedSec >= 8 && player.remaining > 5) {
+      if (cyclePos === 0) {
+        window.CoachAudio.speak('코로 깊게 마시고');
+      } else if (cyclePos === 4) {
+        window.CoachAudio.speak('입으로 천천히 후, 내쉬세요');
+      }
+    }
+  }
+
   /* -------------------- Workout Player -------------------- */
   function formatTime(sec) {
     const s = Math.max(0, Math.ceil(sec));
@@ -386,6 +454,7 @@
 
   function startWorkout(dayNum) {
     window.CoachAudio.unlock();
+    requestWakeLock();
     closeDayModal();
 
     player.dayObj = window.PROGRAM_DAYS[dayNum - 1];
@@ -403,6 +472,7 @@
   function enterPhase(phase) {
     player.phase = phase;
     player.halfwaySpoken = false;
+    player.workElapsed = 0;
 
     const step = player.dayObj.steps[player.stepIdx];
     const ex = window.WALL_EXERCISES[step.id];
@@ -424,6 +494,7 @@
       el.playerPhaseBadge.className = 'phase-badge ready';
       el.playerPhaseBadge.textContent = '곧 시작해요 · 준비';
       el.playerTimerSub.textContent = '벽 앞에 편안하게 서서 자세를 잡아주세요';
+      el.breathGuideBox.classList.add('hidden');
       el.playerCoachText.textContent = ex.how;
       el.restControls.classList.add('hidden');
       window.CoachAudio.speak(
@@ -433,16 +504,19 @@
       player.remaining = step.duration;
       player.totalPhaseSec = step.duration;
       el.playerPhaseBadge.className = 'phase-badge work';
-      el.playerPhaseBadge.textContent = '운동 중 · 천천히 호흡해요';
-      el.playerTimerSub.textContent = ex.breath;
+      el.playerPhaseBadge.textContent = '운동 중 · 호흡에 맞춰요';
+      el.playerTimerSub.textContent = '숨을 참지 말고 리듬에 맞춰 호흡하세요';
+      el.breathGuideBox.classList.remove('hidden');
+      el.breathRuleText.textContent = ex.breath;
+      updateBreathingUI(0, false);
       el.playerCoachText.textContent = `💛 ${ex.tip}`;
       el.restControls.classList.add('hidden');
       window.CoachAudio.chimeStart();
       if (player.stepIdx > 0) {
         const sideMsg = step.side ? `${step.side}, ` : '';
-        window.CoachAudio.speak(`${sideMsg}${ex.name} 시작합니다!`);
+        window.CoachAudio.speak(`${sideMsg}${ex.name} 시작합니다. ${ex.breath}`);
       } else {
-        window.CoachAudio.speak('시작합니다!');
+        window.CoachAudio.speak(`시작합니다! ${ex.breath}`);
       }
     } else if (phase === 'rest') {
       const nextStep = player.dayObj.steps[player.stepIdx + 1];
@@ -455,6 +529,7 @@
       el.playerExSide.textContent = nextStep.side ? `👉 ${nextStep.side}` : '';
       el.playerAnimStage.innerHTML = nextEx.svg();
       el.playerTimerSub.textContent = '물 한 모금 마시며 숨을 고르세요';
+      el.breathGuideBox.classList.add('hidden');
       el.playerCoachText.textContent = nextEx.how;
       el.restControls.classList.remove('hidden');
       window.CoachAudio.chimeRest();
@@ -482,14 +557,20 @@
         window.CoachAudio.beepTick();
       }
 
-      if (
-        player.phase === 'work' &&
-        !player.halfwaySpoken &&
-        player.totalPhaseSec >= 30 &&
-        player.remaining === Math.floor(player.totalPhaseSec / 2)
-      ) {
-        player.halfwaySpoken = true;
-        window.CoachAudio.speak('절반 왔어요. 호흡을 편안하게 유지하세요.');
+      if (player.phase === 'work' && player.remaining > 0) {
+        player.workElapsed += 1;
+        const isHalfway =
+          !player.halfwaySpoken &&
+          player.totalPhaseSec >= 30 &&
+          player.remaining === Math.floor(player.totalPhaseSec / 2);
+
+        if (isHalfway) {
+          player.halfwaySpoken = true;
+          updateBreathingUI(player.workElapsed, false);
+          window.CoachAudio.speak('절반 왔어요. 숨 참지 말고 편안하게 내쉬세요.');
+        } else {
+          updateBreathingUI(player.workElapsed, true);
+        }
       }
 
       if (player.remaining <= 0) {
@@ -555,6 +636,7 @@
 
   function exitPlayer() {
     stopTimerLoop();
+    releaseWakeLock();
     window.CoachAudio.stopSpeaking();
     el.playerOverlay.classList.add('hidden');
   }
@@ -562,6 +644,7 @@
   /* -------------------- Completion & Confetti -------------------- */
   function finishWorkout() {
     stopTimerLoop();
+    releaseWakeLock();
     el.playerOverlay.classList.add('hidden');
 
     const d = player.dayObj;
